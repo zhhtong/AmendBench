@@ -1,0 +1,17 @@
+rules:
+  - id: CLN-ELIGIBILITY-001
+    category: eligibility
+    risk: high
+    impacts:
+      - informed_consent_form
+      - electronic_case_report_form
+      - site_training
+    rationale: "Eligibility criteria changes require review of consent, data capture, and site procedures."
+  - id: CLN-VISIT-001
+    category: visit_procedure
+    risk: high
+    impacts:
+      - informed_consent_form
+      - visit_schedule
+      - electronic_case_report_form
+    rationale: "New visits or participant procedures require operational review."

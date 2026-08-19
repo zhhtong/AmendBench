@@ -1,0 +1,186 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\hypersetup{colorlinks=true,citecolor=blue,urlcolor=blue,linkcolor=blue}
+
+\title{AmendBench: A Controlled, Evidence-Aware Framework and Synthetic Regression Benchmark for Clinical Trial Protocol Amendment Assessment}
+\author{Anonymous Author(s)}
+\date{August 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Protocol amendments can propagate across clinical operations, participant protection, data capture, investigational-product supply, and regulatory documentation. Large language models can summarize amendments, but an unconstrained answer is not an auditable basis for operational action. We introduce AmendBench, an open-source, controlled-agent framework for assessing the downstream impact of a protocol change. The framework separates change detection, impact-graph traversal, evidence retrieval through typed tool contracts, risk classification, and escalation to human review. Every finding records provenance, evidence status, decision policy, and an audit trail. We release a versioned six-case synthetic benchmark and a fully containerized reference implementation with a web interface and HTTP API. On the released benchmark, the deterministic reference policy attains 1.00 weighted finding recall, 1.00 high-impact recall, 1.00 evidence-completeness rate, and 1.00 escalation recall. These results are an in-sample software regression check because the rules and cases were co-developed; they do not establish clinical utility, comparative superiority, or generalization. AmendBench is intended as a research and engineering scaffold for risk-based, human-led evaluation of AI-assisted amendment review.
+\end{abstract}
+
+\section{Introduction}
+
+Clinical trial protocols are operational specifications rather than isolated documents. A change to dose, eligibility, visit schedule, safety monitoring, or endpoints may require coordinated changes to consent materials, data-collection instruments, randomization systems, supply plans, site training, and regulatory submissions. Protocol reporting guidance also requires an explicit amendment process and communication to appropriate stakeholders for substantive changes \cite{spirit2025}. Good Clinical Practice emphasizes prospective, risk-based quality management and assessment of impacts on participant rights, safety, well-being, and reliability of trial results \cite{ich_e6r3}. This makes amendment assessment a useful but demanding setting for AI assistance.
+
+Large language models (LLMs) can reason over text and invoke external tools \cite{yao2023react}, while retrieval-augmented generation can connect generation to explicit knowledge sources \cite{lewis2020rag}. Neither capability alone produces an operationally safe amendment assessment. In drug development, regulators emphasize a clear context of use, risk-based assessment, human-centric design, documentation, and life-cycle management for AI \cite{fda_good_ai,fda_ai_guidance}. Consequently, the central design problem is not merely extracting a diff: it is producing a traceable recommendation while preserving the authority of qualified human reviewers.
+
+We present AmendBench, a controlled-agent architecture for this setting. The contribution is a reference design and reproducibility artifact, rather than a new foundation model or a clinically validated intervention. Its contributions are:
+\begin{enumerate}[leftmargin=*]
+  \item a decomposed workflow that converts a pair of protocol versions into auditable change, impact, evidence, risk, and escalation artifacts;
+  \item typed Model Context Protocol (MCP)-style tool contracts that make evidence access and system integration inspectable;
+  \item a policy layer that prevents unsupported autonomous closure of high-risk findings; and
+  \item a small versioned synthetic benchmark, executable evaluation suite, Docker deployment, and open-source reference implementation.
+\end{enumerate}
+
+Our contribution is a reproducible framework and benchmark, not a claim that AI can replace clinical, regulatory, or quality review.
+
+\section{Research Questions and Scope}
+
+The release answers one engineering research question: \emph{can a versioned, deterministic reference workflow reproduce prespecified impact, evidence-state, and escalation outputs over a small synthetic regression suite?} It does not answer whether the workflow detects all material impacts in real amendments, improves expert decisions, reduces review time, or operates safely in production. We state this distinction because AI decision-support studies require the system, inputs, outputs, human interaction, and error modes to be specified before real-world evaluation \cite{decide_ai}.
+
+The intended user is a qualified reviewer who uses the output to structure a review packet. The intended context is pre-decision internal triage of a protocol amendment. The system is out of scope for patient-facing communication, clinical management, autonomous regulatory interpretation, or authorization of an amendment. These boundaries apply to both the deterministic reference system and any future LLM-enabled variant.
+
+\section{Problem Definition}
+
+Let $P_1$ and $P_2$ denote two versions of a protocol and let $C$ denote structured study context, such as jurisdiction, phase, therapeutic area, and enrollment status. The system produces an assessment $A$ containing a set of findings $F$. Each finding $f \in F$ contains: (i) a detected change, (ii) an affected operational domain, (iii) a risk tier, (iv) supporting or missing evidence, (v) recommended next action, and (vi) an escalation decision. The objective is not to decide whether an amendment is permissible. It is to raise and prioritize reviewable questions that a sponsor's qualified process must resolve.
+
+The design optimizes four observable properties: coverage of relevant impacts, recall of high-impact items, evidence completeness, and recall of items requiring escalation. These are deliberately process-facing metrics. They do not measure clinical benefit, regulatory acceptability, or legal compliance.
+
+\section{System Design}
+
+Figure~\ref{fig:architecture} summarizes the architecture. The workflow has five bounded stages.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{../docs/architecture.png}
+\caption{AmendBench controlled-agent workflow. The implementation persists structured findings and audit events rather than relying on a free-form answer alone.}
+\label{fig:architecture}
+\end{figure}
+
+\paragraph{1. Change extraction.} The document layer normalizes two input versions and identifies clauses that changed. Findings preserve source excerpts so a reviewer can inspect the originating text.
+
+\paragraph{2. Impact-graph reasoning.} A versioned ruleset maps change categories to likely downstream operational nodes. For example, a dose change can connect to pharmacy, supply, safety monitoring, electronic data capture, and consent review. The graph produces candidates; it is not treated as a regulatory rule engine.
+
+\paragraph{3. Evidence retrieval through tool contracts.} Evidence sources are represented through source registry entries and typed MCP-style contracts. MCP provides an open protocol for connecting LLM applications to tools and external data sources \cite{mcp_spec}; AmendBench uses the term ``MCP-style'' to describe its inspectable tool boundary rather than claiming conformance to every version of that evolving specification. A connector returns a structured result with source identity, query metadata, retrieval time, and citation payload. The design allows implementation-specific connectors for public registries, internal quality systems, or controlled document repositories without making an LLM response itself the evidence record.
+
+\paragraph{4. Risk and policy.} Risk scoring considers change type, operational impact, evidence availability, and study context. The policy marks certain conditions---including participant-safety implications, absent supporting evidence, and high-severity impacts---as requiring human review. The system can recommend escalation but cannot autonomously approve an amendment.
+
+\paragraph{5. Audit and report.} The API returns a structured assessment and persists audit events. The report layer renders a human-readable review packet with findings, evidence state, assumptions, and actions. This separation is intended to make testing and governance possible independently of a particular foundation model.
+
+\section{Implementation}
+
+The reference implementation is written in Python and distributed as a web application, HTTP API, test suite, benchmark runner, and Docker Compose deployment. The principal modules cover document parsing, impact assessment, risk policy, evidence/source registry, tool gateway, evaluation, reporting, and storage. The UI is intentionally minimal: it exposes the assessment output and does not disguise uncertainty as a final decision.
+
+An implementation can introduce an LLM at bounded steps, such as clause normalization or candidate-impact generation. In the released reference configuration, deterministic policies and versioned rules provide the baseline behavior. This choice improves reproducibility and avoids presenting non-deterministic model output as an evaluated clinical capability. Any LLM-enabled release should be treated as a distinct system version and evaluated afresh; the current benchmark result does not transfer to it.
+
+\section{Benchmark and Evaluation}
+
+\subsection{AmendBench-v0}
+
+AmendBench-v0 contains six synthetic, hand-authored protocol-change scenarios stored as JSONL with a data card. Cases exercise common amendment themes, including dose changes, eligibility changes, visit schedule changes, safety monitoring changes, endpoint changes, and informed-consent-related impacts. Each case defines expected impact domains, risk signals, evidence requirements, and escalation labels. No patient-level, proprietary, or real clinical trial data are included. The cases and deterministic reference rules were co-developed, so this is a specification-aligned regression benchmark rather than an independent test set.
+
+\subsection{Metrics}
+
+For each case $i$, let $G_i$ be its expected impacts and $\hat{G}_i$ the findings emitted by the system. We report weighted recall, high-impact recall, evidence completeness, and escalation recall. Weighted recall gives greater importance to findings tagged as consequential in the benchmark annotation. Evidence completeness is the fraction of emitted findings that have either a supported evidence item or an explicit missing-evidence state. This explicit state is counted because silent absence of evidence is unsafe for review workflows. Precision is intentionally not reported: a six-case, rule-aligned benchmark cannot provide a meaningful estimate of false-positive burden. It is a required endpoint for the next evaluation stage.
+
+\subsection{Reference results}
+
+Table~\ref{tab:results} reports the executable reference run shipped with the repository. The test suite contains 56 unit and integration tests at the time of writing. The results are a regression baseline, not a comparison against human experts or other AI systems.
+
+\begin{table}[t]
+\centering
+\caption{AmendBench-v0 reference run. $n=6$ synthetic cases.}
+\label{tab:results}
+\begin{tabular}{lr}
+\toprule
+Metric & Score \\
+\midrule
+Weighted finding recall & 1.00 \\
+High-impact recall & 1.00 \\
+Evidence-completeness rate & 1.00 \\
+Escalation recall & 1.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Simulated reviewer workflow}
+
+To exercise the planned annotation pipeline before recruiting experts, we ran two independent role-play reviewers over the six synthetic cases: a clinical-operations/GCP persona and a regulatory/safety persona. A separate simulated adjudication file resolved their differences. The script reports categorical agreement, but these values are deliberately excluded from the performance table: role-play personas are not human raters, and their agreement is not inter-rater reliability or clinical evidence. The artifacts are retained only to test the schema, disagreement handling, and analysis code that will receive real blinded annotations.
+
+These ceiling values should not be interpreted as evidence of broad performance: the benchmark was designed alongside the reference policy and is small. The release contains no LLM-only, RAG-only, human-review, or external-agent comparator, and therefore supports no comparative effectiveness claim. Its appropriate current role is preventing regressions, documenting intended behavior, and enabling future blinded evaluation. It is not a held-out test set, and its scores must not be used in product marketing, safety claims, or cost-saving estimates.
+
+\subsection{Reproducibility Protocol}
+
+The repository pins the benchmark file, data card, rule set, application tests, and benchmark runner. A minimal reproduction uses the documented Python environment followed by \texttt{python -m app.benchmark}; deployment can be reproduced using \texttt{docker compose up}. The release should be tagged before public archival, and the tag, commit hash, operating system, Python version, package lock state, benchmark hash, and run timestamp should be reported with any future result. No random seed is required for the current deterministic reference configuration. LLM-enabled variants must report model identifier, provider, decoding parameters, prompts or prompt hashes, retrieval corpus snapshot, and tool responses.
+
+\section{Safety, Governance, and Intended Use}
+
+AmendBench is a decision-support prototype for qualified clinical-operations, regulatory, quality, and safety teams. It does not provide medical advice, make regulatory determinations, replace informed human judgment, or constitute a validated computerized system. The output must be reviewed within the sponsor's documented quality-management process. It must not be used as the sole basis for protocol amendment classification, implementation, ethics submission, participant re-consent, or regulator communication.
+
+The framework aligns conceptually with risk-based quality management by making impact, evidence, and escalation explicit \cite{ich_e6r3}. It also reflects the context-of-use and credibility principles described in FDA's draft AI guidance \cite{fda_ai_guidance} and the human-centred governance emphasis of WHO guidance \cite{who_ai}. Alignment is not certification, endorsement, or regulatory compliance. A production deployment would require validated requirements, access controls, audit retention, privacy and security assessment, data governance, model change control, and prospective performance monitoring.
+
+\section{Limitations and Future Work}
+
+This work has important limitations. First, the benchmark is synthetic, small, and aligned with the reference rules; it cannot quantify real-world sensitivity, specificity, workload reduction, or safety. Second, the impact graph is illustrative and must be customized to an organization's SOPs, systems, products, and jurisdictions. Third, evidence connectors are interfaces, not guarantees that a retrieved source is current, applicable, or sufficient. Fourth, the current evaluation does not compare LLM-only, RAG-only, multi-agent, and human-review baselines. Fifth, the framework has not undergone usability testing, validation under computerized-system expectations, privacy/security assessment, or regulatory review. The included two-reviewer exercise uses simulated personas and cannot substitute for expert annotation. Its risk labels are workflow triage labels, not clinical risk predictions or legal classifications.
+
+The next research stage is a preregistered, blinded study using de-identified historical amendment packages and independently adjudicated expert annotations. It should measure domain-level precision and recall, evidence validity, calibration of risk tiers, reviewer time, disagreement rates, and failures by study phase and amendment type. Before any prospective study, the protocol should specify the system input/output, intended user, human--AI interaction, error analysis, and access constraints, following the transparency principles applicable to AI interventions \cite{consort_ai,decide_ai}. A second stage should compare controlled LLM-assisted variants with a deterministic policy baseline under fixed source snapshots. Human factors work should evaluate whether the report presentation helps reviewers find material impacts without automation bias.
+
+The repository also includes a separate eight-case synthetic challenge suite for no-op edits, ambiguity, multiple simultaneous changes, missing context, unsupported evidence, jurisdiction mismatch, contradictory clauses, and instruction-injection text. These cases are development targets rather than additions to the reported benchmark score. The baseline and ablation protocol, model card, and threat model define the evidence required before making comparative or deployment claims.
+
+\section{Conclusion}
+
+AmendBench frames protocol-amendment review as a controlled, evidence-aware workflow rather than a generic chat task. By separating candidate generation from policy, evidence, escalation, and audit, it provides a concrete starting point for building AI applications that are testable and governable in clinical-development operations. The released result is an engineering baseline and synthetic regression benchmark; meaningful claims of utility, safety, or efficiency require independent expert evaluation on representative data.
+
+\section*{Data and Code Availability}
+The reference implementation, synthetic benchmark, data card, Docker configuration, and evaluation scripts are available in the accompanying public repository upon release. The current benchmark contains no patient-level or proprietary clinical data.
+
+\section*{Conflict of Interest}
+The authors declare no conflicts of interest. Replace this statement before submission if applicable.
+
+\section*{Funding}
+No external funding supported the current prototype and synthetic benchmark. Replace this statement before submission if applicable.
+
+\section*{Author Contributions}
+To be completed before submission using the CRediT taxonomy. At minimum, identify responsibility for conceptualization, software, methodology, validation, writing, and supervision. Do not list an AI system as an author.
+
+\section*{Ethics Statement}
+The released work uses synthetic benchmark cases and no patient-level, participant-level, or proprietary clinical-trial data. It did not involve human-participant research. Any future evaluation on historical amendments requires applicable privacy, governance, and ethics review before data access.
+
+\appendix
+\section{Claim-to-Evidence Map}
+\label{app:claims}
+
+Table~\ref{tab:claims} separates implemented facts from forward-looking claims. It is included to prevent readers from interpreting engineering artifacts as clinical validation.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Scope of evidence supporting key statements.}
+\label{tab:claims}
+\begin{tabular}{p{0.29\linewidth}p{0.28\linewidth}p{0.31\linewidth}}
+\toprule
+Statement & Evidence in this release & Not established \\
+\midrule
+Structured assessment workflow exists & Source code, API, UI, tests, Docker configuration & Production reliability or organizational fit \\
+Reference benchmark scores reproduce & Versioned six-case synthetic JSONL and benchmark runner & Independent generalization or comparative performance \\
+Evidence and escalation fields are recorded & Models, source registry, policy and audit tests & Accuracy or sufficiency of retrieved evidence in practice \\
+Human-review policy is implemented & Policy logic and report output & Reduced clinical, regulatory, or operational risk \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Recommended Independent Evaluation Protocol}
+\label{app:protocol}
+
+An independent evaluation should freeze code, rules, sources, and (if used) model configuration before annotation. De-identified historical amendment packages should be sampled across study phase, therapeutic area, geography, and amendment type. At least two qualified annotators should independently label impacted domains, evidence requirements, and escalation necessity; disagreements should be adjudicated without access to system output. The locked system should then be evaluated against this reference standard with domain-level precision, recall, F1, high-impact recall, false-escalation rate, evidence-validity rate, calibration, latency, and reviewer workload. Error analysis should classify missed impacts, unsupported impacts, source failures, policy failures, and user-interface failures. This is an evaluation design proposal, not a completed study.
+
+\section{Deployment and Reproduction Record Template}
+\label{app:record}
+
+Every externally reported run should record: repository URL; release tag and commit hash; benchmark version and cryptographic hash; operating system; Python version; dependency-lock hash; Docker image digest if applicable; run command; timestamp and timezone; rule-set version; source snapshots; model and provider identifiers; decoding parameters; prompt or prompt-template hash; tool-contract version; and all deviations from the reference configuration. The current release is deterministic and does not invoke a foundation model during its reference benchmark.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

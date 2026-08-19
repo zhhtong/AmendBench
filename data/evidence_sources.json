@@ -1,0 +1,40 @@
+{
+  "sources": [
+    {
+      "id": "clinicaltrials_gov",
+      "name": "ClinicalTrials.gov",
+      "authority": "public_trial_registry",
+      "access": "api_or_public_document",
+      "allowed_claims": ["study_metadata", "public_protocol_context", "trial_results_context"],
+      "prohibited_claims": ["compliance_determination", "participant_level_fact"],
+      "review_owner": "clinical_operations"
+    },
+    {
+      "id": "pubmed_pmc",
+      "name": "PubMed and PubMed Central",
+      "authority": "bibliographic_and_open_access_literature",
+      "access": "ncbi_eutilities_or_open_access_full_text",
+      "allowed_claims": ["scientific_context", "risk_context", "supporting_or_contradicting_evidence"],
+      "prohibited_claims": ["automatic_regulatory_requirement"],
+      "review_owner": "medical_or_safety_reviewer"
+    },
+    {
+      "id": "official_regulator_snapshot",
+      "name": "Curated FDA, EMA, ICH, and NMPA snapshots",
+      "authority": "regulatory_or_guideline",
+      "access": "versioned_curation_only",
+      "allowed_claims": ["regulatory_context", "controlled_rule_source"],
+      "prohibited_claims": ["automatic_approval", "jurisdiction_independent_determination"],
+      "review_owner": "regulatory_affairs"
+    },
+    {
+      "id": "enterprise_sop",
+      "name": "Approved enterprise SOP and work instructions",
+      "authority": "enterprise_controlled_document",
+      "access": "authenticated_mcp_in_production",
+      "allowed_claims": ["workflow_requirement", "approval_routing", "required_artefact_mapping"],
+      "prohibited_claims": ["external_scientific_fact"],
+      "review_owner": "quality_assurance"
+    }
+  ]
+}

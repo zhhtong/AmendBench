@@ -1,0 +1,5 @@
+# Public case acquisition status
+
+The repository does not currently claim that any public protocol amendment is a gold-standard labeled case. Public trial registries and regulatory documents often expose protocol versions, summaries, or amendment dates without a complete, machine-readable before/after amendment package and operational impact labels. Mixing such partial observations with the synthetic gold labels would create label leakage and false evidence.
+
+The next acquisition pass should use only materials whose license and access conditions permit redistribution or structured citation. Candidate discovery sources include ClinicalTrials.gov, CTIS/EMA public records, WHO ICTRP, FDA/EMA public documents, and peer-reviewed protocol papers. For every candidate, record the stable identifier, version/date, accessible fields, license, redaction status, and which impact labels require expert inference. Until then, the six-case benchmark and the simulated reviewer files remain explicitly synthetic.

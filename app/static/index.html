@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AmendBench</title><link rel="stylesheet" href="/styles.css"></head>
+  <body>
+    <main>
+      <p class="eyebrow">EVIDENCE-GROUNDED CLINICAL OPERATIONS</p>
+      <h1>AmendBench</h1>
+      <p>Compare protocol versions and produce reviewable impact findings. This demo never makes a clinical or regulatory decision.</p>
+      <div class="actions"><button id="demo">Load oncology demo</button><button id="assess">Run impact assessment</button></div>
+      <section class="inputs"><label>Protocol v1<textarea id="v1" placeholder="Paste the current protocol text"></textarea></label><label>Protocol v2<textarea id="v2" placeholder="Paste the revised protocol text"></textarea></label></section>
+      <section class="context" aria-label="Study context for controlled routing"><label>Jurisdiction <input id="jurisdiction" placeholder="e.g. global_demo"></label><label>Study phase <input id="study-phase" placeholder="e.g. phase_2"></label><label>Assessment date <input id="as-of-date" type="date"></label><p>Required for controlled routing. It activates scope and lifecycle checks; no real jurisdiction rules are bundled.</p></section>
+      <p id="status" role="status"></p><a id="download" hidden>Download review report</a><section id="review-inbox" aria-live="polite"></section><section id="findings"></section><section id="work-packages"></section>
+    </main><script src="/app.js"></script>
+  </body>
+</html>

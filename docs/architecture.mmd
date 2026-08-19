@@ -1,0 +1,20 @@
+flowchart TD
+  P1["Protocol v1"] --> D["Traceable diff and category extraction"]
+  P2["Protocol v2"] --> D
+  C["Study context\nJurisdiction, phase, date"] --> G
+  D --> G["Controlled routing governor"]
+  R["Versioned enterprise rules"] --> G
+  E["Evidence MCP gateway\nSource and claim policy"] -. context only .-> G
+  G -->|"Rule valid"| I["Impact Graph\nArtefact, owner, action, rule"]
+  G -->|"No context, conflict, expired, or no rule"| H["Persistent human escalation"]
+  I --> Q["Human review and disposition"]
+  H --> Q
+  Q -->|"All items dispositioned"| W["Workflow MCP gateway\nIdempotent downstream delivery"]
+  W --> J["Local Jira / CTMS / eTMF adapter"]
+  Q --> A["Hash-chained audit record and report"]
+  W --> A
+
+  classDef controlled fill:#e8f1f1,stroke:#0d6d6d,color:#17212b;
+  classDef review fill:#fff2e8,stroke:#a23c2a,color:#17212b;
+  class G,I,E,W controlled;
+  class H,Q review;
