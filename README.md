@@ -7,6 +7,8 @@
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Status](https://img.shields.io/badge/status-research%20prototype-orange)
 
+Suggested GitHub topics: `clinical-ai` · `healthcare-ai` · `clinical-trials` · `pharma` · `llm-agents` · `rag` · `mcp` · `regulated-ai` · `human-in-the-loop` · `evidence-grounded-ai`
+
 **A protocol diff is not a compliance decision.** AmendBench converts it into a traceable review packet: impacted artefacts, accountable owners, evidence state, risk reasons, and mandatory human escalation when rules or context are missing.
 
 > [!IMPORTANT]
@@ -91,6 +93,10 @@ Open `http://127.0.0.1:8000`, choose **Load oncology demo**, and select **Run im
 - **Evaluation protocols:** independent-expert, baseline/ablation, and human-factors study designs ready for a real governed validation study.
 - **Paper package:** LaTeX manuscript, references, review criteria, and preprint checklist in [`paper/`](paper/).
 - **Governance artifacts:** [model card](docs/MODEL_CARD.md), [threat model](docs/THREAT_MODEL.md), source policy, audit chain, and controlled outbound-workflow boundary.
+
+![AmendBench architecture](docs/architecture.png)
+
+The architecture image above is also available as editable [Mermaid source](docs/architecture.mmd). For a quick product walkthrough, see [RELEASE_NOTES_v0.1.0.md](RELEASE_NOTES_v0.1.0.md).
 
 Run the locally reproducible checks:
 
@@ -185,7 +191,7 @@ The optional [Controlled Agent contract](docs/CONTROLLED_AGENT.md) permits a mod
 
 Contributions are welcome for policy adapters, public-source connectors, benchmark scenarios, evaluation tooling, documentation, and security hardening. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue or pull request; never contribute confidential protocol or participant data.
 
-If you use this repository, please cite the manuscript source in [`paper/main.tex`](paper/main.tex) and pin the repository release/commit. A DOI and final citation block will be added after the first public release is archived.
+If you use this repository, please cite [`CITATION.cff`](CITATION.cff), the manuscript source in [`paper/main.tex`](paper/main.tex), and pin the repository release/commit. GitHub can render the citation metadata directly from `CITATION.cff`.
 
 ## Safety
 

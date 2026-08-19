@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+title: "AmendBench: Controlled Clinical Trial Protocol Amendment Impact Assessment"
+message: "If you use AmendBench, please cite the repository and the accompanying methods manuscript."
+type: software
+authors:
+  - name: "AmendBench Contributors"
+repository-code: "https://github.com/zhhtong/AmendBench"
+url: "https://github.com/zhhtong/AmendBench"
+license: MIT
+version: 0.1.0
+date-released: 2026-08-20
+keywords:
+  - clinical-ai
+  - healthcare-ai
+  - clinical-trials
+  - pharma
+  - llm-agents
+  - rag
+  - mcp
+  - regulated-ai
+abstract: >-
+  Open-source research prototype for evidence-aware, human-controlled
+  assessment of downstream impacts from clinical-trial protocol amendments.
