@@ -1,6 +1,10 @@
 # AmendBench
 
+[English](README.md) | [简体中文](README.zh-CN.md)
+
 **A traceable, human-controlled workflow for assessing the downstream impact of clinical-trial protocol amendments.**
+
+**用于评估临床试验方案修订下游影响的可追溯、人工负责型工作流。** AmendBench 比较两个方案版本，把受控变更转化为可复核的影响工作包，包括受影响文件、责任角色、必要行动、证据、风险原因和人工升级路径。它是基于合成数据的研究原型，不是经过验证的临床、法律、法规或生产决策系统。完整中文介绍见 [`README.zh-CN.md`](README.zh-CN.md)。
 
 [![CI](https://github.com/zhhtong/AmendBench/actions/workflows/ci.yml/badge.svg)](https://github.com/zhhtong/AmendBench/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
