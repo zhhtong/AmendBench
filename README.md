@@ -1,20 +1,46 @@
 # AmendBench
 
-> A controlled, evidence-aware workflow for reviewing the downstream impact of clinical-trial protocol amendments.
+**A traceable, human-controlled workflow for assessing the downstream impact of clinical-trial protocol amendments.**
 
 [![CI](https://github.com/zhhtong/AmendBench/actions/workflows/ci.yml/badge.svg)](https://github.com/zhhtong/AmendBench/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Status](https://img.shields.io/badge/status-research%20prototype-orange)
 
-Suggested GitHub topics: `clinical-ai` · `healthcare-ai` · `clinical-trials` · `pharma` · `llm-agents` · `rag` · `mcp` · `regulated-ai` · `human-in-the-loop` · `evidence-grounded-ai`
-
-**A protocol diff is not a compliance decision.** AmendBench converts it into a traceable review packet: impacted artefacts, accountable owners, evidence state, risk reasons, and mandatory human escalation when rules or context are missing.
-
 > [!IMPORTANT]
-> This is an open-source research and portfolio prototype. Its released benchmark is synthetic and rule-aligned. It is **not** a validated clinical, legal, regulatory, or production decision system.
+> This research prototype uses synthetic, rule-aligned data. It is **not** a validated clinical, legal, regulatory, or production decision system.
 
-AmendBench compares two protocol versions, identifies controlled change categories, maps them to downstream clinical-operations artefacts, and produces findings with protocol and policy evidence. It runs locally without a model API key or external service.
+AmendBench compares two protocol versions and turns controlled changes into reviewable impact work packages: affected artefacts, accountable roles, required actions, protocol and policy evidence, risk reasons, and mandatory human escalation when context or rules are insufficient. It runs locally without a model API key or external service.
+
+## What you can evaluate today
+
+- Deterministic protocol-version diff and controlled change categories.
+- Protocol excerpts and versioned policy evidence for every finding.
+- Impact Graph routing to affected artefacts, owners, and required actions.
+- Fail-closed escalation for missing, conflicting, expired, or out-of-scope rules.
+- Human disposition, hash-chained audit records, benchmark cases, HTTP API, and Docker demo.
+
+## 30-second quick start
+
+```powershell
+git clone https://github.com/zhhtong/AmendBench.git
+cd AmendBench
+docker compose up --build
+```
+
+Open `http://127.0.0.1:8000`, choose **Load oncology demo**, and select **Run impact assessment**.
+
+## Feedback wanted
+
+Clinical-operations, regulatory-affairs, quality, biostatistics, and clinical-AI reviewers are invited to comment on:
+
+1. Which downstream artefacts or accountable roles are missing?
+2. Are the escalation conditions and risk reasons realistic?
+3. Which synthetic amendment cases would make the benchmark more useful?
+
+Use [GitHub Discussions](https://github.com/zhhtong/AmendBench/discussions) for open-ended feedback and [Issues](https://github.com/zhhtong/AmendBench/issues/new/choose) for reproducible defects or scoped proposals. Do not submit confidential protocols, participant or patient data, proprietary SOP content, credentials, or secrets.
+
+**Related project:** [GuidelineOps-CN](https://github.com/zhhtong/guidelineops-cn) provides provenance-first metadata and knowledge-governance workflows for Chinese clinical guidelines and related documents. The projects are complementary; they are not currently integrated.
 
 ## Why people build Agents like this
 
@@ -74,16 +100,6 @@ The architecture source is [`docs/architecture.mmd`](docs/architecture.mmd). The
 - Markdown impact-assessment report export.
 - Static browser interface and standard-library HTTP API.
 - Runs without a model API key or external service.
-
-## 30-second quick start
-
-```powershell
-git clone https://github.com/zhhtong/AmendBench.git
-cd AmendBench
-docker compose up --build
-```
-
-Open `http://127.0.0.1:8000`, choose **Load oncology demo**, and select **Run impact assessment**.
 
 ## Research assets included
 
